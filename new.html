@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AJAX Product Catalog</title>
+
+    <script>
+        let products = [];
+        let descriptions = [];
+        let images = [];
+        // Load JSON files
+        window.onload = function() {
+
+            fetch("summary.json")
+                .then(res => res.json())
+                .then(data => {
+                    products = data;
+                    displayProducts();
+                });
+
+            fetch("descriptions.json")
+                .then(res => res.json())
+                .then(data => descriptions = data);
+
+            fetch("images.json")
+                .then(res => res.json())
+                .then(data => images = data);
+        };
+
+        function displayProducts() {
+            let table = "<table border='1'>";
+            table += "<tr><th>Product</th><th>Image</th><th>Price</th><th>Action</th></tr>";
+
+            products.forEach(product => {
+                table += "<tr>";
+                table += "<td>" + product.title + "</td>";
+                table += "<td><img src='" + product.thumbnail + "' width='100' " +
+                         "onmouseover='showLarge(" + product.id + ")' " +
+                         "onmouseout='showThumb(" + product.id + ")' " +
+                         "id='img" + product.id + "'></td>";
+                table += "<td>" + product.price + "</td>";
+                table += "<td><button onclick='showDescription(" + product.id + ")'>View Description</button></td>";
+                table += "</tr>";
+            });
+
+            table += "</table>";
+            document.getElementById("catalog").innerHTML = table;
+        }
+
+        function showLarge(id) {
+            let img = images.find(item => item.id == id);
+            document.getElementById("img" + id).src = img.image;
+        }
+
+        function showThumb(id) {
+            let product = products.find(item => item.id == id);
+            document.getElementById("img" + id).src = product.thumbnail;
+        }
+
+        function showDescription(id) {
+            let desc = descriptions.find(item => item.id == id);
+            alert(desc.description);
+        }
+
+    </script>
+</head>
+
+<body>
+
+<h2>Product Catalog</h2>
+<div id="catalog"></div>
+
+</body>
+</html>
